@@ -18,7 +18,8 @@ jupiter = load("jupiter")   # 361 rows, indexed by latitude
 
 ## Planet shape lab
 
-Open `lab/index.html` in a browser (no server or install needed). Change a
+Live at <https://siamrahman29.github.io/juno-eda/>, or open `lab/index.html` in a
+browser (no server or install needed). Change a
 planet's spin, gravity and winds, and compare the result with NASA's files.
 
 ```sh
