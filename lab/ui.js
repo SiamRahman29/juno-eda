@@ -15,8 +15,8 @@
   // series: [{ name, values, color, width }]; axis: { at: x values, marks: [[x, label]], title };
   // readout(i) returns the tooltip's lines; range fixes the vertical scale.
   // Returns mark(i), which moves a dot along the last series.
-  function drawChart(host, series, axis, { minSpan = 0, range, readout }) {
-    const width = host.clientWidth, height = 280, left = 46, right = 4, top = 10, bottom = 44;
+  function drawChart(host, series, axis, { minSpan = 0, range, height = 280, readout }) {
+    const width = host.clientWidth, left = 46, right = 4, top = 10, bottom = 44;
     if (!width) return () => {};
     const all = series.flatMap((s) => Array.from(s.values)).concat(0);
     let [low, high] = range ?? [Math.min(...all), Math.max(...all)];
@@ -30,7 +30,7 @@
       <text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${number(Math.abs(v) < 1e-9 ? 0 : v, digits)}</text>`).join("");
     const labels = axis.marks.map(([v, label]) => `<text x="${x(v)}" y="${height - 22}" text-anchor="${v === last ? "end" : v === first ? "start" : "middle"}">${label}</text>`).join("");
     const lines = series.map((s) => `<path d="M${Array.from(s.values, (v, i) => `${x(axis.at[i]).toFixed(1)},${y(v).toFixed(1)}`).join("L")}" fill="none" stroke="var(${s.color})" stroke-width="${s.width ?? 2}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
-    host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true">${grid}${labels}
+    host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" style="height:${height}px" aria-hidden="true">${grid}${labels}
       <text x="${(left + width - right) / 2}" y="${height - 4}" text-anchor="middle">${axis.title}</text>${lines}
       <circle class="now" r="5.5" fill="var(--ink)" visibility="hidden"/>
       <line class="cross" y1="${top}" y2="${height - bottom}" stroke="var(--muted)" visibility="hidden"/></svg><div class="tip" hidden></div>`;
