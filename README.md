@@ -14,6 +14,7 @@ uv run plots.py          # writes figures/*.png
 ```python
 from shapes import load
 jupiter = load("jupiter")   # 361 rows, indexed by latitude
+saturn = load("saturn")     # radii from NASA's binary file, not its text table
 ```
 
 ## Planet shape lab
@@ -41,6 +42,18 @@ curl -fL --retry 5 --retry-all-errors --connect-timeout 10 \
   -O $base/jupiter-juno-iess2018-1bar-equipotential.bds \
   -O $base/saturn-cassini-iess2019-1bar-equipotential.bds
 ```
+
+## Saturn: use the binary file
+
+NASA's two Saturn files disagree, and this project uses the `.bds`. It fits the
+documented spin. Its spin also misses the five Pioneer 11 and Voyager radius
+measurements listed in [Galanti et al. (2023)](https://arxiv.org/abs/2305.02647)
+by about 10 km (RMS, at 0.1 bar), against 27 km for the text table's spin.
+
+`data/saturn-binary-radii.csv` holds the radii extracted from the `.bds`.
+`load("saturn", saturn_source="table")` returns the text table's radii instead.
+The ellipsoid, wind heights and gravity exist only in the text table, so they
+come from there either way.
 
 ## Known problems in the source data
 
