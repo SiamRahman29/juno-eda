@@ -166,6 +166,28 @@ summary { cursor: pointer; }
   .wrap { width: calc(100% - 36px); }
   th, td { padding-left: 14px; }
 }
+/* Planet lab: the planet gives up height so the stats stay clear of the controls. */
+@media (max-width: 1060px) {
+  .lab #stage { min-height: 130px; }
+  .lab .legend-scale { display: grid; grid-template-columns: minmax(max-content, 1fr) 1fr; grid-template-rows: auto auto 1fr; column-gap: 24px; }
+  .lab .legend-scale > * { grid-column: 1; }
+  .lab #exaggeration-field { grid-column: 2; grid-row: 1 / -1; margin-top: 0 !important; font-size: 14px; }
+}
+@media (max-width: 480px) {
+  .lab #stage { min-height: 112px; }
+  .lab .top { gap: 4px; }
+  .lab .flank { gap: 12px; }
+  .lab .look { gap: 8px; }
+  .lab .look .options { flex-wrap: nowrap; justify-content: space-between; gap: 8px; font-size: 15px; white-space: nowrap; }
+  .lab .stats { gap: 8px 16px; }
+  .lab .under { flex-wrap: nowrap; font-size: 13px; gap: 6px; white-space: nowrap; }
+  .lab .nudges { gap: 0; margin-left: -4px; }
+  .lab .nudges button { padding: 5px 4px; }
+  .lab .check { gap: 7px; }
+  .lab .presets button { font-size: 14px; padding: 5px 4px; white-space: nowrap; }
+  .lab .presets small { font-size: 12px; }
+}
+@media (max-width: 480px) and (min-height: 641px) { .lab .hero { padding-bottom: 196px; } }
 @media (max-height: 640px) { .dock { position: relative; bottom: 0; } .hero { padding-bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 
