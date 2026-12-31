@@ -20,6 +20,8 @@
       return vec4(v.xy * frame.zw + frame.xy * w, ((f + n) * w - 2.0 * f * n) / (f - n), w);
     }
     vec3 eye() { return transpose(view) * vec3(0.0, 0.0, D); }
+    // Fades paths out above and below the planet, clear of the page's text.
+    float offstage(vec4 p) { return smoothstep(1.35, 1.75, abs(p.y / p.w - frame.y) / frame.w); }
     float hash(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
     float noise(vec3 p) {
       vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -129,31 +131,34 @@
     layout(location=0) in vec3 point; layout(location=1) in vec3 ahead;
     layout(location=2) in vec2 edge; // side of the line, position along it from 0 to 1
     uniform vec2 size; uniform float width;
-    out float vSide, vAlong;
+    out float vSide, vAlong, vFar;
     void main() {
       vec4 a = project(point), b = project(point + ahead * 0.01);
       vec2 along = normalize((b.xy / b.w - a.xy / a.w) * size + 1e-6);
       a.xy += vec2(-along.y, along.x) * edge.x * width / size * a.w;
       gl_Position = a; vSide = edge.x; vAlong = edge.y;
+      vFar = offstage(a);
     }`;
   const LINE_FS = `
-    in float vSide, vAlong; out vec4 color;
+    in float vSide, vAlong, vFar; out vec4 color;
     uniform vec4 tint; uniform float reveal, pulse;
     void main() {
       float soft = 1.0 - smoothstep(0.35, 1.0, abs(vSide));
       float a = pulse < 0.0
-        ? tint.a * (vAlong < reveal ? 1.0 : 0.28)
+        ? tint.a * (vAlong < reveal ? 1.0 : 0.28) * (1.0 - vFar)
         : tint.a * (1.0 - vAlong) * (0.25 + 0.75 * pow(0.5 + 0.5 * sin((vAlong * 9.0 - pulse) * 6.2832), 6.0));
       color = vec4(tint.rgb * a * soft, a * soft * 0.6);
     }`;
   const CRAFT_VS = `
     uniform vec3 craft; uniform float dot;
-    void main() { gl_Position = project(craft); gl_PointSize = dot; }`;
+    out float vFar;
+    void main() { gl_Position = project(craft); gl_PointSize = dot; vFar = offstage(gl_Position); }`;
   const CRAFT_FS = `
-    out vec4 color;
+    in float vFar; out vec4 color;
     void main() {
       float d = length(gl_PointCoord - 0.5) * 2.0;
       float glow = pow(max(0.0, 1.0 - d), 2.5) * 0.7 + smoothstep(0.24, 0.16, d);
+      glow *= 1.0 - vFar;
       color = vec4(vec3(1.0, 0.96, 0.88) * glow, min(1.0, glow));
     }`;
 
@@ -407,8 +412,7 @@
       [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([slot, size, offset]) => {
         gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, size, gl.FLOAT, false, 32, offset);
       });
-      strip.count = 2 * points.length;
-      return strip;
+      return { vao: strip.vao, buffer: strip.buffer, count: 2 * points.length };
     }
 
     // Move everything toward its goal; true while something is still moving.
