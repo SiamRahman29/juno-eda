@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070f">
+<meta name="description" content="Hear, weigh and shape Jupiter using nothing but a spacecraft's radio signal.">
+<title>Measure a planet by radio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f2bd98'/%3E%3Cpath d='M27 2Q-2 16 27 30' fill='none' stroke='%238cc7ff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body data-world="jupiter" class="learn">
+<canvas id="sky" aria-hidden="true"></canvas>
+<main class="bench">
+  <section class="hero" aria-label="Measure a planet by radio">
+    <header class="top">
+      <nav class="back"><a href="index.html">Planet shape lab</a></nav>
+      <nav class="steps" id="steps" aria-label="Steps"><a href="#hear">Hear</a><a href="#weigh">Weigh</a><a href="#shape">Shape</a></nav>
+      <nav class="links"><a href="juno.html">Fly past Jupiter</a></nav>
+    </header>
+    <div id="stage" tabindex="0" role="img" aria-label="3D view of Jupiter and the spacecraft's path. Drag it, or use the arrow keys, to look around.">
+      <p class="message" id="message" hidden>Your browser can't draw the 3D view, but every step still works.</p>
+    </div>
+    <div class="flank">
+      <div class="lesson">
+        <h1 id="question"></h1>
+        <p id="words" role="status"></p>
+      </div>
+      <div class="lesson-chart">
+        <h2 id="chart-title"></h2>
+        <p class="keys" id="keys" hidden><span class="key"><i class="dot nasa"></i>Recorded</span><span class="key"><i class="dot"></i>Your Jupiter</span></p>
+        <div class="chart" id="chart"></div>
+        <p class="fine">Simulated from Juno's published gravity. The real pitch shift is far too small to hear, so it is exaggerated here.</p>
+      </div>
+    </div>
+  </section>
+  <div class="dock" role="region" aria-label="Controls">
+    <label class="field main"><span><span id="label"></span> <output id="value"></output></span><span class="slide plain"><input type="range" id="control"></span></label>
+    <div class="launch">
+      <label class="check"><input type="checkbox" id="sound" checked>Sound</label>
+      <button class="go" id="play">Play</button>
+      <a class="next" id="next"></a>
+    </div>
+  </div>
+</main>
+<script src="physics.js"></script>
+<script src="flyby.js"></script>
+<script src="flight.js"></script>
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+<script src="learn.js"></script>
+</body>
+</html>

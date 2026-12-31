@@ -215,3 +215,43 @@ input[type=range]:disabled { cursor: default; opacity: 0.6; }
   #trace { display: none; }
   .go { min-width: 0; padding: 8px 18px; }
 }
+
+/* ---- Guided story ---- */
+.steps { display: flex; gap: 34px; }
+.steps a { font-size: 40px; font-weight: 300; line-height: 1.1; color: #7f8aad; text-decoration: none; transition: color 0.3s; }
+.steps a:hover, .steps a[aria-current] { color: var(--ink); }
+.learn .flank { pointer-events: none; }
+.lesson { width: 310px; }
+.lesson h1 { font-size: 30px; font-weight: 300; line-height: 1.15; text-wrap: balance; }
+.lesson p { margin-top: 12px; line-height: 1.45; color: #cbd2e6; min-height: 5.8em; }
+.lesson-chart { width: 310px; }
+.lesson-chart h2 { font-size: 16px; font-weight: 500; }
+.lesson-chart .chart { margin-top: 10px; pointer-events: auto; }
+.lesson-chart .fine { margin-top: 8px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.learn .field.main { font-size: 16px; }
+.next { justify-self: end; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.next:hover { color: var(--ink); }
+.next.go, .next.go:hover { color: #1a1420; }
+.learn .launch { grid-template-columns: auto 1fr auto; gap: 14px; }
+.learn .launch button { justify-self: center; }
+.learn .launch button:not(.go):hover { color: var(--ink); }
+.learn .launch .go { min-width: 0; padding: 8px 20px; }
+@media (min-width: 1061px) { .learn .dock { width: min(520px, calc(100% - 740px)); } }
+@media (max-width: 1060px) {
+  .steps a { font-size: 32px; }
+  .learn .hero { padding-bottom: 150px; }
+  .learn .flank { gap: 12px; }
+  .learn #stage { min-height: 210px; }
+  .lesson, .lesson-chart { width: min(100%, 560px); margin: 0 auto; }
+  .lesson h1 { font-size: 24px; }
+  .lesson p { margin-top: 6px; font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .learn .top { gap: 4px; }
+  .learn #stage { min-height: 180px; }
+  .learn .links { display: none; }
+  .steps a { font-size: 28px; }
+  .learn .field.main output { font-size: 19px; }
+  .learn .launch { gap: 8px; }
+  .learn .launch .go { padding: 7px 14px; font-size: 16px; }
+}
