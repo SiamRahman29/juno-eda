@@ -26,8 +26,17 @@ planet's spin, gravity and winds, and compare the result with NASA's files.
 ```sh
 xdg-open lab/index.html
 node lab/check.js        # check the physics against NASA's files
+node lab/check-flyby.js  # check that the flyby solver recovers Jupiter's gravity
 uv run --with spiceypy build_lab_data.py   # rebuild lab/data.js (needs the .bds)
 ```
+
+## Fly past Jupiter
+
+<https://siamrahman29.github.io/juno-eda/juno.html> (or `lab/juno.html`) simulates
+a spacecraft passing Jupiter and the speed Earth hears in its radio signal, then
+solves for the gravity terms J2 to J10 from a perfectly round starting guess. The
+signal is simulated from Juno's published gravity (Iess et al. 2018), not
+recorded data, and leaves out moons, tides and the media the signal crosses.
 
 ## Data
 
