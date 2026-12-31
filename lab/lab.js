@@ -134,8 +134,7 @@
     for (const id of ["j2", "j4", "j6", "strength"]) $(`${id}-out`).textContent = `${state[id]}%`;
     $("exaggeration-out").textContent = `${state.exaggeration}×`;
     $("follow").checked = state.follow;
-    $("ref").value = state.ref;
-    $("ref-field").hidden = $("target").hidden = $("mystery").hidden = !saturn;
+    $("target").hidden = $("mystery").hidden = !saturn;
     $("mission").textContent = saturn ? "Cassini" : "Juno";
     $("wind").replaceChildren(...Object.keys(NASA[state.planet].winds).map((key) =>
       new Option(WIND_LABELS[key] + (key === NASA[state.planet].preferredWind ? " (NASA's choice)" : ""), key, false, key === state.wind)));
@@ -196,7 +195,6 @@
 
   for (const id of SLIDERS) $(id).oninput = (e) => { state[id] = Number(e.target.value); update(); };
   $("follow").onchange = (e) => { state.follow = e.target.checked; update(); };
-  $("ref").onchange = (e) => { state.ref = Number(e.target.value); update(); };
   $("wind").onchange = (e) => { state.wind = e.target.value; update(); };
   $("turning").onclick = () => { state.turning = !state.turning; scene?.turn(state.turning); update(); };
   document.querySelectorAll("[data-planet]").forEach((b) => { b.onclick = () => choosePlanet(b.dataset.planet); });
