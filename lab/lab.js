@@ -1,5 +1,6 @@
 (() => {
   const { PLANETS, LATITUDES, hms, solve, respondToSpin, ellipsoid, mismatch } = Physics;
+  const { number: km, signed, dressSlider } = UI;
   const $ = (id) => document.getElementById(id);
   const WIND_LABELS = {
     hubble2016: "Hubble 2016", cassini2000: "Cassini 2000", voyager1979: "Voyager 1979",
@@ -23,8 +24,6 @@
   const state = { planet: "saturn", view: "natural", tab: "spin", exaggeration: 40, turning: !matchMedia("(prefers-reduced-motion: reduce)").matches };
   let result = null;
 
-  const km = (v, digits = 0) => v.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace("-", "−");
-  const signed = (v, digits = 1) => (v > 0 ? "+" : "") + km(Math.abs(v) < 0.5 * 10 ** -digits ? 0 : v, digits);
   const duration = (t) => `${Math.floor(t / 3600)}h ${String(Math.floor(t % 3600 / 60)).padStart(2, "0")}m ${String(Math.round((t % 60) * 10) / 10).padStart(2, "0")}s`;
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
@@ -81,41 +80,12 @@
   }
 
   // ---- Charts ----
-  function ticks(low, high) {
-    const raw = (high - low) / 4, power = 10 ** Math.floor(Math.log10(raw));
-    const step = [1, 2, 5, 10].map((m) => m * power).find((s) => s >= raw);
-    const list = [];
-    for (let i = Math.floor(low / step); i <= Math.ceil(high / step); i++) list.push(i * step);
-    return { list, digits: Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) };
-  }
-
+  const LATITUDE_AXIS = { at: LATITUDES, marks: [[-90, "90° S"], [-45, "45° S"], [0, "Equator"], [45, "45° N"], [90, "90° N"]], title: "Latitude" };
   function drawChart(host, series, minSpan) {
-    const width = host.clientWidth, height = 280, left = 46, right = 4, top = 10, bottom = 44;
-    const all = series.flatMap((s) => s.values).concat(0);
-    let low = Math.min(...all), high = Math.max(...all);
-    if (high - low < minSpan) { const pad = (minSpan - high + low) / 2; low -= pad; high += pad; }
-    const { list, digits } = ticks(low, high);
-    low = list[0]; high = list.at(-1);
-    const x = (lat) => left + (lat + 90) / 180 * (width - left - right);
-    const y = (v) => top + (high - v) / (high - low) * (height - top - bottom);
-    const grid = list.map((v) => `<line x1="${left}" x2="${width - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(${Math.abs(v) < 1e-9 ? "--axis" : "--grid"})"/>
-      <text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${km(Math.abs(v) < 1e-9 ? 0 : v, digits)}</text>`).join("");
-    const labels = [-90, -45, 0, 45, 90].map((v) => `<text x="${x(v)}" y="${height - 22}" text-anchor="${v === 90 ? "end" : v === -90 ? "start" : "middle"}">${v ? `${Math.abs(v)}° ${v < 0 ? "S" : "N"}` : "Equator"}</text>`).join("");
-    const lines = series.map((s) => `<path d="M${s.values.map((v, i) => `${x(LATITUDES[i]).toFixed(1)},${y(v).toFixed(1)}`).join("L")}" fill="none" stroke="var(${s.color})" stroke-width="${s.width ?? 2}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
-    host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true">${grid}${labels}
-      <text x="${(left + width - right) / 2}" y="${height - 4}" text-anchor="middle">Latitude</text>${lines}
-      <line class="cross" y1="${top}" y2="${height - bottom}" stroke="var(--muted)" visibility="hidden"/></svg><div class="tip" hidden></div>`;
-    const cross = host.querySelector(".cross"), tip = host.querySelector(".tip");
-    host.onpointermove = (e) => {
-      const px = e.clientX - host.getBoundingClientRect().left;
-      const i = Math.max(0, Math.min(360, Math.round((px - left) / (width - left - right) * 360)));
-      cross.setAttribute("x1", x(LATITUDES[i])); cross.setAttribute("x2", x(LATITUDES[i]));
-      cross.setAttribute("visibility", "visible");
-      tip.hidden = false;
-      tip.innerHTML = `Latitude ${km(LATITUDES[i], 1)}°<br>` + series.map((s) => `${s.name}: ${signed(s.values[i], 2)} km`).join("<br>");
-      tip.style.left = `${Math.max(0, Math.min(width - tip.offsetWidth, px < width / 2 ? px + 14 : px - tip.offsetWidth - 14))}px`;
-    };
-    host.onpointerleave = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+    UI.drawChart(host, series, LATITUDE_AXIS, {
+      minSpan,
+      readout: (i) => [`Latitude ${km(LATITUDES[i], 1)}°`, ...series.map((s) => `${s.name}: ${signed(s.values[i], 2)} km`)],
+    });
   }
 
   const targetName = () => state.planet === "jupiter" ? "NASA" : state.target === "table" ? "NASA's text table" : "NASA's binary file";
@@ -142,13 +112,6 @@
       && state.wind === NASA[state.planet].preferredWind;
   }
 
-  // Fill the slider up to the thumb and notch it at the real planet's value.
-  function dressSlider(id) {
-    const input = $(id), place = (v) => (v - input.min) / (input.max - input.min);
-    input.style.setProperty("--at", place(state[id]));
-    input.parentElement.style.setProperty("--mark", place(id === "period" ? PLANETS[state.planet].period : 100));
-  }
-
   function chooseTab(tab) {
     state.tab = tab;
     document.querySelectorAll("[data-tab]").forEach((b) => {
@@ -165,7 +128,7 @@
   function update() {
     const saturn = state.planet === "saturn";
     document.body.dataset.world = state.planet;
-    for (const id of SLIDERS) { $(id).value = state[id]; dressSlider(id); }
+    for (const id of SLIDERS) dressSlider($(id), state[id], id === "period" ? PLANETS[state.planet].period : 100);
     $("period-out").textContent = duration(state.period);
     $("period").setAttribute("aria-valuetext", duration(state.period));
     for (const id of ["j2", "j4", "j6", "strength"]) $(`${id}-out`).textContent = `${state[id]}%`;
