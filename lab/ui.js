@@ -13,12 +13,13 @@
 
   // Line chart with a crosshair readout.
   // series: [{ name, values, color, width }]; axis: { at: x values, marks: [[x, label]], title };
-  // readout(i) returns the tooltip's lines.
-  function drawChart(host, series, axis, { minSpan, readout }) {
+  // readout(i) returns the tooltip's lines; range fixes the vertical scale.
+  // Returns mark(i), which moves a dot along the last series.
+  function drawChart(host, series, axis, { minSpan = 0, range, readout }) {
     const width = host.clientWidth, height = 280, left = 46, right = 4, top = 10, bottom = 44;
-    if (!width) return;
+    if (!width) return () => {};
     const all = series.flatMap((s) => Array.from(s.values)).concat(0);
-    let low = Math.min(...all), high = Math.max(...all);
+    let [low, high] = range ?? [Math.min(...all), Math.max(...all)];
     if (high - low < minSpan) { const pad = (minSpan - high + low) / 2; low -= pad; high += pad; }
     const { list, digits } = ticks(low, high);
     low = list[0]; high = list.at(-1);
@@ -31,6 +32,7 @@
     const lines = series.map((s) => `<path d="M${Array.from(s.values, (v, i) => `${x(axis.at[i]).toFixed(1)},${y(v).toFixed(1)}`).join("L")}" fill="none" stroke="var(${s.color})" stroke-width="${s.width ?? 2}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
     host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true">${grid}${labels}
       <text x="${(left + width - right) / 2}" y="${height - 4}" text-anchor="middle">${axis.title}</text>${lines}
+      <circle class="now" r="5.5" fill="var(--ink)" visibility="hidden"/>
       <line class="cross" y1="${top}" y2="${height - bottom}" stroke="var(--muted)" visibility="hidden"/></svg><div class="tip" hidden></div>`;
     const cross = host.querySelector(".cross"), tip = host.querySelector(".tip");
     host.onpointermove = (e) => {
@@ -43,6 +45,11 @@
       tip.style.left = `${Math.max(0, Math.min(width - tip.offsetWidth, px < width / 2 ? px + 14 : px - tip.offsetWidth - 14))}px`;
     };
     host.onpointerleave = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+    const dot = host.querySelector(".now"), track = series.at(-1).values;
+    return (i) => {
+      dot.setAttribute("cx", x(axis.at[i])); dot.setAttribute("cy", y(track[i]));
+      dot.setAttribute("visibility", "visible");
+    };
   }
 
   // Fill a slider up to its thumb, and notch it at `mark` if given.

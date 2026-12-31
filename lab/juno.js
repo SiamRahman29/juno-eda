@@ -1,6 +1,7 @@
 (() => {
   const { DEGREES, TRUTH, START, TIMES, STEP, HALF_SPAN, R } = Flyby;
   const { number, signed, drawChart, dressSlider } = UI;
+  const { EARTH, place, at, pace } = Flight;
   const $ = (id) => document.getElementById(id);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const MOST = 8, FLIGHT_SECONDS = 9;
@@ -16,9 +17,7 @@
   let passes = [], result = null, path = [], flight = null, voice = null;
   const settings = () => ({ height: round2(HEIGHT.from(plan.height)), latitude: plan.latitude, view: plan.view, noise: round2(NOISE.from(plan.noise)) });
 
-  // ---- Scene: Earth lies near the Sun's direction, as it always does from Jupiter ----
-  const EARTH = [-0.7578, 0, 0.6525], SIDE = [0.6525, 0, 0.7578];
-  const place = ([x, y, z]) => EARTH.map((e, i) => (x * e + y * SIDE[i] + (i === 1 ? z : 0)) / R);
+  // ---- Scene ----
   const scene = Scene.create($("sky"), $("stage"), { height: ["#000000", "#ffffff"], gravity: ["#000000", "#ffffff"] });
   $("message").hidden = !!scene;
 
@@ -30,16 +29,14 @@
     });
   }
 
-  const thin = (points) => points.filter((_, i) => i % 4 === 0).map(place);
   function showPaths() {
     scene?.setPaths([
       ...passes.filter((p) => p !== flight?.pass).map((p) => ({ points: p.line, tint: [0.95, 0.74, 0.60, 0.34], width: 1.6 })),
-      { points: thin(path), tint: [0.62, 0.82, 1, 0.95], width: 2.4, current: true },
+      { points: Flight.line(path), tint: [0.62, 0.82, 1, 0.95], width: 2.4, current: true },
     ]);
   }
   function showCraft(index, talking) {
-    const i = Math.min(path.length - 2, Math.floor(index)), t = index - i;
-    const now = path[i].map((v, k) => v + (path[i + 1][k] - v) * t);
+    const now = at(path, index);
     scene?.setCraft({ position: place(now), reveal: index / (path.length - 1), toEarth: talking ? EARTH : null });
     const time = (index - (path.length - 1) / 2) * STEP, away = -now[3];
     const clock = `${Math.floor(Math.abs(time) / 3600)}h ${String(Math.floor(Math.abs(time) % 3600 / 60)).padStart(2, "0")}m`;
@@ -73,10 +70,10 @@
   function fly() {
     if (flight || passes.length >= MOST) return;
     const pass = Flyby.fly(settings());
-    pass.line = thin(path);
+    pass.line = Flight.line(path);
     const work = Flyby.fit([...passes, pass], result?.gravity ?? START);
     flight = { pass, work, began: performance.now(), answer: null };
-    startVoice();
+    if ($("sound").checked) voice ??= Flight.createVoice();
     showControls();
     if (calm.matches) { finish(); return; }
     requestAnimationFrame(advance);
@@ -93,12 +90,10 @@
   function advance(now) {
     if (!flight) return;
     const share = Math.min(1, Math.max(0, (now - flight.began) / (FLIGHT_SECONDS * 1000)));
-    // Linger near closest approach, where everything happens.
-    const u = 2 * share - 1, eased = Math.sign(u) * Math.abs(u) ** 1.7;
-    const along = (eased + 1) / 2;
+    const along = pace(share);
     const away = showCraft(along * (path.length - 1), true);
     showTrace(along);
-    if (voice) voice.pitch.frequency.setTargetAtTime(330 * 2 ** (-away / 40), voice.audio.currentTime, 0.03);
+    if ($("sound").checked) voice?.sing(away); else voice?.hush();
     solveFor(5);
     if (share < 1) requestAnimationFrame(advance); else finish();
   }
@@ -108,30 +103,12 @@
     result = flight.answer;
     passes.push(flight.pass);
     flight = null;
-    stopVoice();
+    voice?.hush();
     showPaths();
     showCraft(path.length - 1, false);
     showTrace(1);
     showControls();
     showResults();
-  }
-
-  function startVoice() {
-    if (!$("sound").checked) return;
-    const audio = new AudioContext(), pitch = audio.createOscillator(), level = audio.createGain();
-    level.gain.setValueAtTime(0, audio.currentTime);
-    level.gain.linearRampToValueAtTime(0.06, audio.currentTime + 0.4);
-    pitch.connect(level).connect(audio.destination);
-    pitch.start();
-    voice = { audio, pitch, level };
-  }
-  function stopVoice() {
-    if (!voice) return;
-    const { audio, pitch, level } = voice;
-    level.gain.setTargetAtTime(0, audio.currentTime, 0.12);
-    pitch.stop(audio.currentTime + 0.8);
-    pitch.onended = () => audio.close();
-    voice = null;
   }
 
   // ---- Results ----
@@ -241,7 +218,7 @@
   }
   $("fly").onclick = fly;
   $("reset").onclick = () => { passes = []; result = null; showTrace(0); replan(); showControls(); showResults(); };
-  $("sound").onchange = () => { if (!$("sound").checked) stopVoice(); else if (flight) startVoice(); };
+  $("sound").onchange = () => { if ($("sound").checked) voice ??= Flight.createVoice(); };
   new ResizeObserver(drawCharts).observe(document.querySelector("main"));
 
   showPlanet();

@@ -68,16 +68,17 @@
 
   // Closest approach at a height (km) over a latitude, on a north-to-south polar
   // path whose plane is turned `view` degrees from the line to Earth.
-  function closestApproach({ height, latitude, view }) {
-    const r = R + height, v = Math.sqrt(JUPITER.GM * (2 / r - 1 / SEMI_MAJOR));
+  function closestApproach({ height, latitude, view }, gm = JUPITER.GM) {
+    const r = R + height, v = Math.sqrt(gm * (2 / r - 1 / SEMI_MAJOR));
     const s = Math.sin(latitude * RAD), c = Math.cos(latitude * RAD);
     const ax = Math.cos(view * RAD), ay = Math.sin(view * RAD);
     return [r * c * ax, r * c * ay, r * s, v * s * ax, v * s * ay, -v * c];
   }
 
-  function path(settings) {
+  // The whole path as [position, velocity] at every step, for gravity g.
+  function path(settings, g = TRUTH) {
     const steps = HALF_SPAN / STEP, points = new Array(2 * steps + 1);
-    integrate(closestApproach(settings), TRUTH, (i, y) => { points[steps + i] = Array.from(y); });
+    integrate(closestApproach(settings, g[0]), g, (i, y) => { points[steps + i] = Array.from(y); });
     return points;
   }
 
@@ -198,5 +199,5 @@
     return next.value;
   }
 
-  globalThis.Flyby = { DEGREES, TRUTH, START, TIMES, STEP, HALF_SPAN, R, path, fly, signal, fit, fitNow };
+  globalThis.Flyby = { DEGREES, TRUTH, START, TIMES, STEP, HALF_SPAN, R, closestApproach, path, fly, signal, fit, fitNow };
 })();
