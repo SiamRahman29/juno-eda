@@ -16,6 +16,17 @@ from shapes import load
 jupiter = load("jupiter")   # 361 rows, indexed by latitude
 ```
 
+## Planet shape lab
+
+Open `lab/index.html` in a browser (no server or install needed). Change a
+planet's spin, gravity and winds, and compare the result with NASA's files.
+
+```sh
+xdg-open lab/index.html
+node lab/check.js        # check the physics against NASA's files
+uv run --with spiceypy build_lab_data.py   # rebuild lab/data.js (needs the .bds)
+```
+
 ## Data
 
 `data/raw/` holds the original files, unmodified; `data/SHA256SUMS` has their
@@ -33,7 +44,12 @@ curl -fL --retry 5 --retry-all-errors --connect-timeout 10 \
 ## Known problems in the source data
 
 - Saturn's `.bds` radii differ from the table's wind-adjusted radii (column 4)
-  by up to 31 km at the equator. The cause is unknown. Jupiter's match.
+  by up to 31 km at the equator. Jupiter's match. The lab's model reproduces the
+  table with a spin of 10h 31m 49s and the `.bds` with 10h 33m 37s; the source
+  README says 10h 33m 38s. Both fit best with the J values scaled to 60,268 km,
+  not the 60,330 km the paper defines them at. This is inferred from the
+  numbers, not confirmed by the authors.
+- The gravity column is the pull toward the center only, not the full pull.
 - The source README gives Jupiter's polar radius as 66,864 km; the table uses
   66,854 km.
 - Saturn's table ends with 1,440 empty rows, which `load` drops.
