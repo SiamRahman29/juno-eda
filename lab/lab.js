@@ -13,9 +13,9 @@
       { name: "Jupiter with an 8-hour day", note: "Watch it flatten", period: hms(8, 0, 0), follow: true },
     ],
     saturn: [
-      { name: "Saturn as documented", note: "Published spin and gravity" },
-      { name: "Match NASA's binary file", note: "Day of 10h 33m 37s", period: hms(10, 33, 37), ref: 60268 },
-      { name: "Match NASA's table", note: "Day of 10h 31m 49s", period: hms(10, 31, 49), ref: 60268, target: "table" },
+      { name: "The real Saturn", note: "Published spin and gravity" },
+      { name: "Match data source 1", note: "Day of 10h 33m 37s", period: hms(10, 33, 37), ref: 60268 },
+      { name: "Match data source 2", note: "Day of 10h 31m 49s", period: hms(10, 31, 49), ref: 60268, target: "table" },
       { name: "Saturn with an 8-hour day", note: "Watch it flatten", period: hms(8, 0, 0), follow: true },
     ],
   };
@@ -88,7 +88,7 @@
     });
   }
 
-  const targetName = () => state.planet === "jupiter" ? "NASA" : state.target === "table" ? "NASA's text table" : "NASA's binary file";
+  const targetName = () => state.planet === "jupiter" ? "NASA" : state.target === "table" ? "data source 2" : "data source 1";
 
   function drawCharts() {
     if (!result) return;
@@ -139,7 +139,7 @@
     $("mission").textContent = saturn ? "Cassini" : "Juno";
     $("wind").replaceChildren(...Object.keys(NASA[state.planet].winds).map((key) =>
       new Option(WIND_LABELS[key] + (key === NASA[state.planet].preferredWind ? " (NASA's choice)" : ""), key, false, key === state.wind)));
-    $("legend-nasa").textContent = targetName();
+    $("legend-nasa").textContent = saturn ? `Data source ${state.target === "table" ? 2 : 1}` : "NASA";
     $("turning").textContent = state.turning ? "Pause the spin" : "Let it spin";
     press("planet", state.planet); press("view", state.view); press("target", state.target);
     document.querySelectorAll("#presets button").forEach((b, i) => {

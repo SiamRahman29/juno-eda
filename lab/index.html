@@ -52,7 +52,7 @@
           <p class="sub" id="match"></p>
         </div>
         <div class="target" id="target" role="group" aria-label="Compare with">
-          <button data-target="binary">Binary file</button><button data-target="table">Text table</button>
+          <button data-target="binary">Data source 1</button><button data-target="table">Data source 2</button>
         </div>
       </div>
       <div class="charts">
@@ -109,16 +109,15 @@
 <div class="story" id="story">
   <div class="wrap">
     <section class="split" id="mystery">
-      <h2>NASA's two Saturn files disagree by 31 km</h2>
+      <h2>NASA's two Saturn data sources disagree by 31 km</h2>
       <div>
         <p>They should describe the same shape. This model can reproduce both, but only by giving Saturn two different day lengths.</p>
         <div class="scroll"><table class="facts">
           <tr><th></th><th>Day length that fits</th><th>Miss against spacecraft</th></tr>
-          <tr><td>Binary file</td><td>10h 33m 37s</td><td>about 10 km</td></tr>
-          <tr><td>Text table</td><td>10h 31m 49s</td><td>about 27 km</td></tr>
+          <tr><td>Data source 1</td><td>10h 33m 37s</td><td>about 10 km</td></tr>
+          <tr><td>Data source 2</td><td>10h 31m 49s</td><td>about 27 km</td></tr>
         </table></div>
-        <p>NASA's README says 10h 33m 38s, so the binary fits the documentation. Its day length also comes closer to five radius measurements by Pioneer 11 and Voyager, listed in <a href="https://arxiv.org/abs/2305.02647">Galanti et al. (2023)</a>. <strong>This lab uses the binary file.</strong></p>
-        <p>Both files also fit best with the gravity values scaled to 60,268 km, although the paper defines them at 60,330 km. That moves the shape by about 4 km. All of this is worked out from the numbers, not confirmed by the authors.</p>
+        <p>Data source 1 comes closer to five radius measurements by Pioneer 11 and Voyager, listed in <a href="https://arxiv.org/abs/2305.02647">Galanti et al. (2023)</a>, so <strong>this lab uses data source 1</strong>. The day lengths are worked out from the numbers, not confirmed by NASA.</p>
       </div>
     </section>
     <section class="split">
