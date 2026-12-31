@@ -3,189 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070f">
 <title>Planet shape lab</title>
-<style>
-:root {
-  color-scheme: light;
-  --page: #f9f9f9; --surface: #fff; --ink: #191919; --muted: #666; --grid: #e7e7e7;
-  --axis: #c2c2c2; --series-1: #257de0; --series-2: #f47230;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --muted: #9c9c9c; --grid: #303030;
-    --axis: #474747; --series-1: #338ced; --series-2: #e76624;
-  }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
-main { max-width: 1240px; margin: 0 auto; padding: 24px 20px 48px; }
-h1 { font-size: 26px; line-height: 1.2; margin: 0; }
-h2 { font-size: 16px; margin: 0 0 4px; }
-p { margin: 0; }
-.muted, small { color: var(--muted); font-size: 13px; }
-header { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: end; margin-bottom: 20px; }
-.lab { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 20px; align-items: start; }
-.column { min-width: 0; }
-.panel { background: var(--surface); border: 1px solid var(--grid); border-radius: 10px; padding: 16px; min-width: 0; }
-.stage { position: relative; }
-#globe { display: block; width: 100%; height: 470px; touch-action: pan-y; cursor: grab; border-radius: 6px; }
-#globe:active { cursor: grabbing; }
-.message { position: absolute; inset: 0 0 auto; margin: 180px auto 0; max-width: 340px; text-align: center; padding: 14px; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; }
-.view { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-top: 12px; }
-.scale { flex: 1 1 220px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.bar { height: 8px; border-radius: 4px; margin: 4px 0; }
-.ends { display: flex; justify-content: space-between; color: var(--muted); }
-.stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--grid); }
-.stats dt { color: var(--muted); font-size: 13px; }
-.stats dd { margin: 0; font-size: 18px; font-weight: 600; }
-.controls { display: grid; gap: 18px; }
-.controls section + section { border-top: 1px solid var(--grid); padding-top: 16px; }
-.field { display: grid; gap: 2px; margin-top: 10px; }
-.field > span { display: flex; justify-content: space-between; gap: 12px; }
-output { font-variant-numeric: tabular-nums; white-space: nowrap; }
-input[type=range] { width: 100%; margin: 4px 0; accent-color: var(--series-1); }
-label.check { display: flex; gap: 8px; align-items: start; margin-top: 10px; }
-label.check input { margin: 4px 0 0; accent-color: var(--series-1); }
-button, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
-button:hover { background: var(--page); }
-button[aria-pressed=true] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.presets { display: grid; gap: 8px; margin-top: 8px; }
-.presets button { text-align: left; }
-.presets small { display: block; }
-.presets [aria-pressed=true] small { color: inherit; opacity: 0.8; }
-.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
-.chart { position: relative; margin-top: 8px; }
-.chart svg { display: block; width: 100%; height: 260px; }
-.chart text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; margin-top: 8px; }
-.legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
-.tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 9px; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-[hidden] { display: none !important; }
-.notes { margin-top: 20px; display: grid; gap: 14px; }
-.notes p { max-width: 75ch; }
-.notes p + p { margin-top: 8px; }
-summary { cursor: pointer; }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; margin-top: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 5px 14px 5px 0; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-@media (max-width: 960px) {
-  .lab, .charts { grid-template-columns: minmax(0, 1fr); }
-  .stats { grid-template-columns: repeat(2, 1fr); }
-  #globe { height: 360px; }
-}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f3d9a2'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='4' fill='none' stroke='%23b99a5e' stroke-width='2' transform='rotate(-16 16 16)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="lab.css">
 </head>
-<body>
+<body data-world="saturn">
+<canvas id="sky" aria-hidden="true"></canvas>
 <main>
-<header>
-  <div>
-    <h1>Planet shape lab</h1>
-    <p class="muted">Change the spin, gravity and winds, and the 1-bar level is recalculated from the physics.</p>
-  </div>
-  <div class="row" role="group" aria-label="Planet">
-    <button data-planet="jupiter">Jupiter</button>
-    <button data-planet="saturn">Saturn</button>
-  </div>
-</header>
-
-<div class="lab">
-  <div class="column">
-  <div class="panel">
-    <div class="stage">
-      <canvas id="globe" role="img" aria-label="3D model of the planet's shape. Drag to turn it."></canvas>
-      <p class="message" id="message" hidden></p>
-    </div>
-    <div class="view">
-      <div class="row" role="group" aria-label="Color the planet by" style="margin:0">
-        <button data-color="height">Bumps and dips</button>
-        <button data-color="gravity">Gravity</button>
-        <button id="spin-toggle"></button>
+<div class="bench">
+  <section class="hero" aria-label="Planet">
+    <header class="top">
+      <h1>Planet shape lab</h1>
+      <div class="worlds" role="group" aria-label="Choose a planet">
+        <button data-planet="jupiter">Jupiter</button>
+        <button data-planet="saturn">Saturn</button>
       </div>
-      <div class="scale">
-        <span id="scale-title"></span>
-        <div class="bar" id="scale-bar"></div>
-        <div class="ends"><span id="scale-low"></span><span id="scale-high"></span></div>
-      </div>
+      <nav class="links"><a href="#compare">Compare with NASA</a><a href="#story">The story</a></nav>
+    </header>
+    <div id="stage" tabindex="0" role="img" aria-label="3D model of the planet. Drag it, or use the arrow keys, to look around.">
+      <p class="message" id="message" role="status" hidden></p>
     </div>
-    <label class="field"><span>Exaggerate bumps and dips <output id="exaggeration-out"></output></span>
-      <input type="range" id="exaggeration" min="1" max="150" step="1"></label>
-    <small>The overall squash is always true to scale. Only the small bumps and dips are stretched.</small>
-    <dl class="stats" id="stats"></dl>
+    <div class="flank">
+      <div class="look">
+        <div class="legend-scale" id="scale" hidden>
+          <span id="scale-title"></span>
+          <div class="bar" id="scale-bar"></div>
+          <div class="ends"><span id="scale-low"></span><span id="scale-high"></span></div>
+          <label class="field" id="exaggeration-field" style="margin-top:12px"><span>Stretched <output id="exaggeration-out"></output></span>
+            <span class="slide plain"><input type="range" id="exaggeration" min="1" max="100"></span></label>
+        </div>
+        <div class="options" role="group" aria-label="Show the planet as">
+          <button data-view="natural">Natural</button>
+          <button data-view="height">Bumps and dips</button>
+          <button data-view="gravity">Gravity</button>
+          <button id="turning"></button>
+        </div>
+      </div>
+      <dl class="stats" id="stats"></dl>
+    </div>
+  </section>
+
+  <div class="below">
+    <section class="wrap" id="compare">
+      <div class="compare-head">
+        <div>
+          <h2>Compared with NASA</h2>
+          <p class="sub" id="match"></p>
+        </div>
+        <div class="target" id="target" role="group" aria-label="Compare with">
+          <button data-target="binary">Binary file</button><button data-target="table">Text table</button>
+        </div>
+      </div>
+      <div class="charts">
+        <div>
+          <h3>Height above a simple ellipsoid, in km</h3>
+          <p><span class="key"><i style="height:3px;background:var(--yours)"></i>Your planet</span><span class="key"><i style="height:8px;background:var(--nasa)"></i><span id="legend-nasa"></span></span></p>
+          <div class="chart" id="shape-chart"></div>
+        </div>
+        <div>
+          <h3>Your radius minus NASA's, in km</h3>
+          <p>A flat line at zero is a perfect match.</p>
+          <div class="chart" id="error-chart"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
-<div class="charts">
-  <section class="panel">
-    <h2>Shape compared with a simple ellipsoid</h2>
-    <p class="muted">Kilometers above or below NASA's ellipsoid, by latitude</p>
-    <div class="legend"><span><i style="background:var(--series-1)"></i>Your planet</span><span><i style="background:var(--series-2);height:6px"></i><span id="legend-nasa"></span></span></div>
-    <div class="chart" id="shape-chart"></div>
-  </section>
-  <section class="panel">
-    <h2>How far you are from NASA</h2>
-    <p class="muted">Your radius minus NASA's, in kilometers. <strong id="match"></strong></p>
-    <div class="row" id="target" role="group" aria-label="Compare with" style="margin-top:4px">
-      <button data-target="table">NASA's table</button><button data-target="binary">NASA's binary file</button>
+  <div class="dock" role="region" aria-label="Controls">
+    <div class="tabs" role="tablist" aria-label="Controls"><i></i>
+      <button role="tab" data-tab="spin" aria-controls="pane-spin">Spin</button>
+      <button role="tab" data-tab="gravity" aria-controls="pane-gravity">Gravity</button>
+      <button role="tab" data-tab="winds" aria-controls="pane-winds">Winds</button>
+      <button role="tab" data-tab="presets" aria-controls="pane-presets">Presets</button>
     </div>
-    <div class="chart" id="error-chart"></div>
-  </section>
+    <div class="pane" id="pane-spin" role="tabpanel" aria-label="Spin">
+      <label class="field main"><span>One day lasts <output id="period-out"></output></span>
+        <span class="slide"><input type="range" id="period" min="28800" max="57600"></span></label>
+      <div class="under">
+        <div class="nudges" role="group" aria-label="Fine-tune the day length">
+          <button data-nudge="-10">−10 s</button><button data-nudge="-1">−1 s</button><button data-nudge="1">+1 s</button><button data-nudge="10">+10 s</button>
+        </div>
+        <label class="check" title="A real planet's insides shift as it spins faster. Approximate, and rougher the further you go from the real spin."><input type="checkbox" id="follow">Let gravity respond</label>
+      </div>
+    </div>
+    <div class="pane" id="pane-gravity" role="tabpanel" aria-label="Gravity">
+      <div class="columns">
+        <label class="field"><span><span>J2<span class="long">, main bulge</span></span> <output id="j2-out"></output></span><span class="slide"><input type="range" id="j2" min="0" max="150"></span></label>
+        <label class="field"><span><span>J4<span class="long">, finer</span></span> <output id="j4-out"></output></span><span class="slide"><input type="range" id="j4" min="0" max="300"></span></label>
+        <label class="field"><span><span>J6<span class="long">, finest</span></span> <output id="j6-out"></output></span><span class="slide"><input type="range" id="j6" min="0" max="300"></span></label>
+      </div>
+      <div class="under"><span>100% is what <span id="mission"></span> measured</span>
+        <label class="inline" id="ref-field">Scaled to <select id="ref"><option value="60330">60,330 km, as published</option><option value="60268">60,268 km, the equator</option></select></label></div>
+    </div>
+    <div class="pane" id="pane-winds" role="tabpanel" aria-label="Winds">
+      <div class="columns two">
+        <label class="field">Observed by<select id="wind"></select></label>
+        <label class="field"><span>Wind effect <output id="strength-out"></output></span><span class="slide"><input type="range" id="strength" min="0" max="300"></span></label>
+      </div>
+    </div>
+    <div class="pane" id="pane-presets" role="tabpanel" aria-label="Presets"><div class="presets" id="presets"></div></div>
+  </div>
 </div>
-  </div>
 
-  <div class="panel controls">
-    <section>
-      <h2>Start from</h2>
-      <div class="presets" id="presets"></div>
-    </section>
-    <section>
-      <h2>Spin</h2>
-      <label class="field"><span>One day lasts <output id="period-out"></output></span>
-        <input type="range" id="period" min="28800" max="57600" step="1"></label>
-      <div class="row" role="group" aria-label="Fine-tune the day length">
-        <button data-nudge="-10">−10 s</button><button data-nudge="-1">−1 s</button>
-        <button data-nudge="1">+1 s</button><button data-nudge="10">+10 s</button>
+<div class="story" id="story">
+  <div class="wrap">
+    <section class="split" id="mystery">
+      <h2>NASA's two Saturn files disagree by 31 km</h2>
+      <div>
+        <p>They should describe the same shape. This model can reproduce both, but only by giving Saturn two different day lengths.</p>
+        <div class="scroll"><table class="facts">
+          <tr><th></th><th>Day length that fits</th><th>Miss against spacecraft</th></tr>
+          <tr><td>Binary file</td><td>10h 33m 37s</td><td>about 10 km</td></tr>
+          <tr><td>Text table</td><td>10h 31m 49s</td><td>about 27 km</td></tr>
+        </table></div>
+        <p>NASA's README says 10h 33m 38s, so the binary fits the documentation. Its day length also comes closer to five radius measurements by Pioneer 11 and Voyager, listed in <a href="https://arxiv.org/abs/2305.02647">Galanti et al. (2023)</a>. <strong>This lab uses the binary file.</strong></p>
+        <p>Both files also fit best with the gravity values scaled to 60,268 km, although the paper defines them at 60,330 km. That moves the shape by about 4 km. All of this is worked out from the numbers, not confirmed by the authors.</p>
       </div>
-      <label class="check"><input type="checkbox" id="follow"><span>Let gravity respond to spin<br>
-        <small>A real planet's insides also shift as it spins faster. Approximate, and rougher the further you go from the real spin.</small></span></label>
     </section>
-    <section>
-      <h2>Gravity terms</h2>
-      <p class="muted">100% is the value measured by <span id="mission"></span>.</p>
-      <label class="field"><span>J2, the main bulge <output id="j2-out"></output></span><input type="range" id="j2" min="0" max="150"></label>
-      <label class="field"><span>J4, finer detail <output id="j4-out"></output></span><input type="range" id="j4" min="0" max="300"></label>
-      <label class="field"><span>J6, finer still <output id="j6-out"></output></span><input type="range" id="j6" min="0" max="300"></label>
-      <label class="field" id="ref-field"><span>Reference radius for the J values</span>
-        <select id="ref"><option value="60330">60,330 km (as published)</option><option value="60268">60,268 km (Saturn's equator)</option></select></label>
-    </section>
-    <section>
-      <h2>Winds</h2>
-      <label class="field"><span>Wind observations</span><select id="wind"></select></label>
-      <label class="field"><span>Wind effect <output id="strength-out"></output></span><input type="range" id="strength" min="0" max="300"></label>
+    <section class="split">
+      <h2>How the shape is calculated</h2>
+      <div>
+        <p>These planets have no ground, so their surface here is the level where the pressure is 1 bar, about sea-level pressure on Earth. The model starts at the south pole, at NASA's polar radius, and follows the level surface of gravity plus spin to every other latitude. NASA's wind heights are then added.</p>
+        <p>The polar radius stays fixed, although a real planet's poles would sink as it spun faster. “Let gravity respond” uses a simple rule for how the interior shifts, so extreme settings are approximate.</p>
+        <p>The planet's outline is the calculated shape, true to scale unless you stretch the bumps and dips. The clouds, colors and lighting are an artist's impression.</p>
+        <details><summary>Show the numbers</summary><div class="scroll"><table id="numbers"></table></div></details>
+      </div>
     </section>
   </div>
-</div>
-
-<div class="panel notes">
-  <section id="mystery">
-    <h2>The 31 km mystery</h2>
-    <p>NASA's two Saturn files should agree, but they differ by up to 31 km. This model reproduces both, with two different day lengths: 10h 31m 49s for the table and 10h 33m 37s for the binary file. The README says 10h 33m 38s, so the binary fits the documentation and the table does not.</p>
-    <p>Both files also fit best when the gravity values are scaled to 60,268 km, although the paper defines them at 60,330 km. That moves the shape by about 4 km. This is worked out from the numbers, not confirmed by the authors. Use the presets to see it.</p>
-  </section>
-  <section>
-    <h2>What this model does</h2>
-    <p>It starts at the south pole, at NASA's polar radius, and follows the level surface of gravity plus spin to every other latitude. The wind heights are NASA's own, scaled by your slider. The polar radius stays fixed, although a real planet's poles would sink as it spun faster.</p>
-  </section>
-  <details>
-    <summary>Show the numbers as a table</summary>
-    <div class="scroll"><table id="numbers"></table></div>
-  </details>
 </div>
 </main>
-
 <script src="physics.js"></script>
 <script src="data.js"></script>
+<script src="scene.js"></script>
 <script src="lab.js"></script>
 </body>
 </html>
