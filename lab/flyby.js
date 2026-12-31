@@ -116,7 +116,7 @@
   }
 
   // One pass's constraint on gravity, once its own position and velocity are fitted out.
-  function condense(pass, guess, g) {
+  function* condense(pass, guess, g) {
     const predicted = signal(guess, g), columns = [];
     const difference = (make, step) => {
       const up = signal(...make(step)), down = signal(...make(-step));
@@ -125,10 +125,12 @@
     for (let c = 0; c < 6; c++) {
       const step = c < 3 ? 0.5 : 5e-4;
       columns.push(difference((h) => [guess.map((v, i) => i === c ? v + h : v), g], step).map((v) => v * STATE_LIMIT[c]));
+      yield;
     }
     for (let c = 0; c < g.length; c++) {
       const step = c ? 1e-5 : 5;
       columns.push(difference((h) => [guess, g.map((v, i) => i === c ? v + h : v)], step).map((v) => v * LIMIT[c]));
+      yield;
     }
     const width = columns.length, rows = [];
     for (let i = 0; i < COUNT; i++) rows.push([...columns.map((a) => a[i] / pass.sigma), (pass.heard[i] - predicted[i]) / pass.sigma]);
@@ -161,10 +163,9 @@
     for (let round = 0; round < 12; round++) {
       const tops = [], rows = [];
       for (let k = 0; k < passes.length; k++) {
-        const top = condense(passes[k], states[k], g);
+        const top = yield* condense(passes[k], states[k], g);
         tops.push(top);
         for (let i = 6; i < 6 + size; i++) rows.push(top[i].slice(6));
-        yield;
       }
       for (let c = 0; c < size; c++) {
         const row = new Array(size + 1).fill(0);

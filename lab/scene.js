@@ -16,7 +16,7 @@
     const vec3 SUN = normalize(vec3(-0.72, 0.40, 0.62));
     vec4 project(vec3 world) {
       vec3 v = view * world;
-      float w = (D - v.z) / D, n = 0.6, f = 1.4;
+      float w = (D - v.z) / D, n = 0.3, f = 1.8;
       return vec4(v.xy * frame.zw + frame.xy * w, ((f + n) * w - 2.0 * f * n) / (f - n), w);
     }
     vec3 eye() { return transpose(view) * vec3(0.0, 0.0, D); }
@@ -124,6 +124,39 @@
       color = vec4(tone * mix(0.035, side, shade) * a, a);
     }`;
 
+  // A line of constant width on screen, for flight paths and the radio beam.
+  const LINE_VS = `
+    layout(location=0) in vec3 point; layout(location=1) in vec3 ahead;
+    layout(location=2) in vec2 edge; // side of the line, position along it from 0 to 1
+    uniform vec2 size; uniform float width;
+    out float vSide, vAlong;
+    void main() {
+      vec4 a = project(point), b = project(point + ahead * 0.01);
+      vec2 along = normalize((b.xy / b.w - a.xy / a.w) * size + 1e-6);
+      a.xy += vec2(-along.y, along.x) * edge.x * width / size * a.w;
+      gl_Position = a; vSide = edge.x; vAlong = edge.y;
+    }`;
+  const LINE_FS = `
+    in float vSide, vAlong; out vec4 color;
+    uniform vec4 tint; uniform float reveal, pulse;
+    void main() {
+      float soft = 1.0 - smoothstep(0.35, 1.0, abs(vSide));
+      float a = pulse < 0.0
+        ? tint.a * (vAlong < reveal ? 1.0 : 0.28)
+        : tint.a * (1.0 - vAlong) * (0.25 + 0.75 * pow(0.5 + 0.5 * sin((vAlong * 9.0 - pulse) * 6.2832), 6.0));
+      color = vec4(tint.rgb * a * soft, a * soft * 0.6);
+    }`;
+  const CRAFT_VS = `
+    uniform vec3 craft; uniform float dot;
+    void main() { gl_Position = project(craft); gl_PointSize = dot; }`;
+  const CRAFT_FS = `
+    out vec4 color;
+    void main() {
+      float d = length(gl_PointCoord - 0.5) * 2.0;
+      float glow = pow(max(0.0, 1.0 - d), 2.5) * 0.7 + smoothstep(0.24, 0.16, d);
+      color = vec4(vec3(1.0, 0.96, 0.88) * glow, min(1.0, glow));
+    }`;
+
   const STAR_VS = `
     layout(location=0) in vec4 star; // direction, size
     layout(location=1) in vec4 tint;
@@ -219,6 +252,7 @@
     }
     const planet = program(PLANET_VS, PLANET_FS), glow = program(PLANET_VS, GLOW_FS);
     const ring = program(RING_VS, RING_FS), stars = program(STAR_VS, STAR_FS), sky = program(SKY_VS, SKY_FS), copy = program(SKY_VS, COPY_FS);
+    const line = program(LINE_VS, LINE_FS), craftDot = program(CRAFT_VS, CRAFT_FS);
 
     function mesh(rows, cols, point) {
       const vao = gl.createVertexArray(), data = [], index = [];
@@ -264,7 +298,8 @@
     let skySize = "";
 
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const now = { profile: null, saturn: 1, dataView: 0, gravity: 0 };
+    const now = { profile: null, saturn: 1, dataView: 0, gravity: 0, size: 1 };
+    let paths = [], beam = null, craft = null, clock = 0;
     let quality = 1, slow = 0;
     let goal = null, running = 0, last = 0, spin = 0.6, turning = true, period = 38018;
     let yaw = 0, tilt = 0, yawSpeed = 0, tiltSpeed = 0, lean = [0, 0], leanGoal = [0, 0], dragging = false;
@@ -285,7 +320,7 @@
       const fit = (wide, tall) => Math.min(box.width * wide, box.height * tall);
       const near = fit(0.33, 0.39) + (fit(box.width < 700 ? 0.215 : 0.158, 0.36) - fit(0.33, 0.39)) * now.saturn;
       // Pull back when looking down on the rings, so they stay in frame.
-      const radius = near * (1 - 0.42 * now.saturn * Math.sin(cam) ** 4);
+      const radius = near * now.size * (1 - 0.42 * now.saturn * Math.sin(cam) ** 4);
       const frame = [(box.left + box.width / 2) / innerWidth * 2 - 1, 1 - (box.top + box.height / 2) / innerHeight * 2, 2 * radius / innerWidth, 2 * radius / innerHeight];
 
       const use = (prog) => {
@@ -337,7 +372,43 @@
         use(ring); gl.uniform2f(ring.at("axes"), now.profile[90 * 4], now.profile[180 * 4]);
         gl.bindVertexArray(disk.vao); gl.drawElements(gl.TRIANGLES, disk.count, gl.UNSIGNED_SHORT, 0);
       }
+      if (paths.length) {
+        use(line); gl.uniform2f(line.at("size"), W, H); gl.uniform1f(line.at("pulse"), -1);
+        for (const p of paths) {
+          gl.uniform1f(line.at("width"), p.width * ratio); gl.uniform1f(line.at("reveal"), p.current && craft ? craft.reveal : 1);
+          gl.uniform4fv(line.at("tint"), p.tint);
+          gl.bindVertexArray(p.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, p.count);
+        }
+      }
+      if (craft) {
+        if (craft.toEarth) {
+          beam = ribbon(beam, [craft.position, craft.position.map((v, i) => v + 5 * craft.toEarth[i])]);
+          use(line); gl.uniform2f(line.at("size"), W, H); gl.uniform1f(line.at("width"), 2.2 * ratio);
+          gl.uniform1f(line.at("pulse"), calm.matches ? 0 : clock % 1000); gl.uniform4f(line.at("tint"), 0.55, 0.78, 1, 0.8);
+          gl.bindVertexArray(beam.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, beam.count);
+        }
+        use(craftDot); gl.uniform3fv(craftDot.at("craft"), craft.position); gl.uniform1f(craftDot.at("dot"), 34 * ratio);
+        gl.bindVertexArray(emptyVao); gl.drawArrays(gl.POINTS, 0, 1);
+      }
       gl.depthMask(true);
+    }
+
+    // Load a line's points into a triangle strip, reusing its buffers if it has any.
+    function ribbon(old, points) {
+      const data = [], last = points.length - 1;
+      points.forEach((p, i) => {
+        const a = points[Math.max(0, i - 1)], b = points[Math.min(last, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1;
+        for (const side of [-1, 1]) data.push(...p, (b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l, side, i / last);
+      });
+      const strip = old ?? { vao: gl.createVertexArray(), buffer: gl.createBuffer() };
+      gl.bindVertexArray(strip.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, strip.buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+      [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([slot, size, offset]) => {
+        gl.enableVertexAttribArray(slot); gl.vertexAttribPointer(slot, size, gl.FLOAT, false, 32, offset);
+      });
+      strip.count = 2 * points.length;
+      return strip;
     }
 
     // Move everything toward its goal; true while something is still moving.
@@ -348,7 +419,7 @@
       if (goal) {
         if (!now.profile) now.profile = goal.profile.slice();
         for (let i = 0; i < now.profile.length; i++) now.profile[i] = ease(now.profile[i], goal.profile[i], 1e-5);
-        for (const key of ["saturn", "dataView", "gravity"]) now[key] = ease(now[key], goal[key], 1e-3);
+        for (const key of ["saturn", "dataView", "gravity", "size"]) now[key] = ease(now[key], goal[key], 1e-3);
       }
       lean = lean.map((v, i) => ease(v, leanGoal[i], 1e-4));
       if (!dragging && Math.abs(yawSpeed) + Math.abs(tiltSpeed) > 0.01) {
@@ -363,6 +434,7 @@
       // On a slow machine, trade sharpness for smooth motion.
       slow = dt > 0.040 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 40 && quality > 0.55) { quality *= 0.8; slow = 0; }
+      clock += dt;
       const moving = advance(dt);
       draw();
       running = moving ? requestAnimationFrame(tick) : 0;
@@ -401,15 +473,24 @@
 
     return {
       // rows: 181 entries of { radius, height, gravity }; radius in planet radii, the others 0 to 1.
-      show({ rows, saturn, view, dayLength }) {
+      show({ rows, saturn, view, dayLength, size = 1 }) {
         period = dayLength;
         goal = rows && {
           profile: Float32Array.from(rows.flatMap((r) => [r.radius, r.height, r.gravity, 0])),
-          saturn: saturn ? 1 : 0, dataView: view === "natural" ? 0 : 1,
+          size, saturn: saturn ? 1 : 0, dataView: view === "natural" ? 0 : 1,
           gravity: view === "natural" ? now.gravity : view === "gravity" ? 1 : 0,
         };
         wake();
       },
+      // Lines in planet radii with y along the spin axis: [{ points, tint: [r, g, b, a], width, current }].
+      setPaths(list) {
+        const spare = paths;
+        paths = list.map((p) => ({ ...p, ...ribbon(spare.shift(), p.points) }));
+        for (const s of spare) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.buffer); }
+        wake();
+      },
+      // { position, reveal: how much of the current path is flown, toEarth: beam direction }, or null.
+      setCraft(next) { craft = next; wake(); },
       turn(on) { turning = on; wake(); },
       recenter() { yaw = tilt = yawSpeed = tiltSpeed = 0; wake(); },
     };
