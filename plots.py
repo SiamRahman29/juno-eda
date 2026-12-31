@@ -72,7 +72,7 @@ def main():
                 label=f"With winds ({wind})")
         ax.set_title(planet.title())
         ax.legend(loc="upper left")
-    axes[0].set(ylabel="Radius minus ellipsoid (km)", ylim=(-120, 60))
+    axes[0].set(ylabel="Radius minus ellipsoid (km)", ylim=(-140, 60))
     save(fig, "ellipsoid_difference.png")
 
     fig, axes = panels("Height added by the winds, for three wind profiles", sharey=True)
