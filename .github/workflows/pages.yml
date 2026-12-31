@@ -22,7 +22,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: node lab/check.js
+      - run: node lab/check.js && node lab/check-flyby.js
       - uses: actions/upload-pages-artifact@v5
         with:
           path: lab
