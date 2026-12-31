@@ -137,7 +137,8 @@
     $("target").hidden = $("mystery").hidden = !saturn;
     $("mission").textContent = saturn ? "Cassini" : "Juno";
     $("wind").replaceChildren(...Object.keys(NASA[state.planet].winds).map((key) =>
-      new Option(WIND_LABELS[key] + (key === NASA[state.planet].preferredWind ? " (NASA's choice)" : ""), key, false, key === state.wind)));
+      new Option(WIND_LABELS[key], key, false, key === state.wind)));
+    $("nasa-wind").textContent = WIND_LABELS[NASA[state.planet].preferredWind];
     $("legend-nasa").textContent = saturn ? `Data source ${state.target === "table" ? 2 : 1}` : "NASA";
     $("turning").textContent = state.turning ? "Pause the spin" : "Let it spin";
     press("planet", state.planet); press("view", state.view); press("target", state.target);
