@@ -30,6 +30,12 @@ node lab/check-flyby.js  # check that the flyby solver recovers Jupiter's gravit
 uv run --with spiceypy build_lab_data.py   # rebuild lab/data.js (needs the .bds)
 ```
 
+## Measure a planet by radio
+
+<https://siamrahman29.github.io/juno-eda/learn.html> (or `lab/learn.html`) is a
+guided story for newcomers. In three steps you hear a flyby, weigh Jupiter, and
+find its bulge from a simulated radio signal.
+
 ## Fly past Jupiter
 
 <https://siamrahman29.github.io/juno-eda/juno.html> (or `lab/juno.html`) simulates
