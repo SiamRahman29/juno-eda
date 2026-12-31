@@ -46,6 +46,7 @@ def save(fig, name):
     OUT.mkdir(exist_ok=True)
     fig.savefig(OUT / name, dpi=160)
     plt.close(fig)
+    print(f"Saved {OUT / name}")
 
 
 def main():
