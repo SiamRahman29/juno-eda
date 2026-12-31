@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070f">
+<title>Fly past Jupiter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f2bd98'/%3E%3Cpath d='M27 2Q-2 16 27 30' fill='none' stroke='%238cc7ff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body data-world="jupiter" class="juno">
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<div class="bench">
+  <section class="hero" aria-label="Flyby">
+    <header class="top">
+      <nav class="back"><a href="index.html">Planet shape lab</a></nav>
+      <h1 class="title">Fly past Jupiter</h1>
+      <nav class="links"><a href="#signal">The signal</a><a href="#story">How it works</a></nav>
+    </header>
+    <div id="stage" tabindex="0" role="img" aria-label="3D view of Jupiter and the spacecraft's path. Drag it, or use the arrow keys, to look around.">
+      <p class="message" id="message" hidden>Your browser can't draw the 3D view, but the flyby and the numbers still work.</p>
+    </div>
+    <div class="flank">
+      <div class="measure">
+        <p id="verdict" role="status"></p>
+        <table id="terms"></table>
+      </div>
+      <div class="flight">
+        <div id="trace" aria-hidden="true"></div>
+        <dl class="stats" id="readout"></dl>
+      </div>
+    </div>
+  </section>
+
+  <div class="below">
+    <section class="wrap" id="signal">
+      <h2>What Earth heard</h2>
+      <p class="sub" id="signal-note"></p>
+      <div class="charts three" id="signal-charts">
+        <div><h3>The whole signal, in km/s</h3><p>How fast the spacecraft moves away from Earth.</p><div class="chart" id="chart-all"></div></div>
+        <div><h3>Minus a round Jupiter, in m/s</h3><p>What the squashed shape did to its speed.</p><div class="chart" id="chart-round"></div></div>
+        <div><h3>Minus your answer, in mm/s</h3><p>Only noise is left when the answer fits.</p><div class="chart" id="chart-left"></div></div>
+      </div>
+      <div class="split reach" id="reach">
+        <div>
+          <h2>How deep you can see</h2>
+          <p class="sub" id="reach-note"></p>
+        </div>
+        <div>
+          <p class="keys"><span class="key"><i class="dot nasa"></i>Size of the term</span><span class="key"><i class="dot"></i>Your uncertainty</span></p>
+          <div class="chart" id="chart-reach"></div>
+          <details><summary>Show the numbers</summary><div class="scroll"><table id="numbers"></table></div></details>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="dock" role="region" aria-label="Plan a flyby">
+    <div class="plan">
+      <label class="field"><span>Height <output id="height-out"></output></span><span class="slide"><input type="range" id="height" min="0" max="100"></span></label>
+      <label class="field"><span>Closest over <output id="latitude-out"></output></span><span class="slide"><input type="range" id="latitude" min="-60" max="60"></span></label>
+      <label class="field"><span>Earth's view <output id="view-out"></output></span><span class="slide plain"><input type="range" id="view" min="5" max="90"></span></label>
+      <label class="field"><span>Radio noise <output id="noise-out"></output></span><span class="slide"><input type="range" id="noise" min="0" max="100"></span></label>
+    </div>
+    <div class="launch">
+      <label class="check"><input type="checkbox" id="sound">Sound</label>
+      <button class="go" id="fly">Fly</button>
+      <button class="quiet" id="reset">Start over</button>
+    </div>
+  </div>
+</div>
+
+<div class="story" id="story">
+  <div class="wrap">
+    <section class="split">
+      <h2>How a radio signal weighs a planet</h2>
+      <div>
+        <p>A spacecraft with its engines off simply falls around the planet. When it speeds up or slows down, the pitch of its radio signal shifts, like a passing siren. Earth can hear changes far smaller than a snail's pace.</p>
+        <p>Jupiter's bulge pulls a little differently at each latitude. The numbers J2 to J10 describe that pattern, from the main bulge to ever finer detail. The solver starts with a perfectly round Jupiter and adjusts every number until the leftover signal is only noise.</p>
+        <p>Fine detail fades fastest with distance, so flying low matters most. Each extra pass adds evidence. If Earth sees the orbit face-on, the spacecraft moves across our view instead of toward or away from us, and there is almost nothing to hear.</p>
+      </div>
+    </section>
+    <section class="split">
+      <h2>What is real here, and what is simplified</h2>
+      <div>
+        <p>The gravity behind the simulation is Juno's published result (<a href="https://doi.org/10.1038/nature25776">Iess et al., 2018</a>). The notches on the sliders mark values close to Juno's own. The solver never sees those values. It is only told Jupiter's total mass and a rough ceiling for each term.</p>
+        <p>The signal is simulated, not recorded by Juno. Real analysis must also handle Jupiter's moons, its tides and winds, the push of sunlight, Earth's motion, and the air and plasma the signal crosses. Every path here runs pole to pole, and each pass is four hours long. That makes your uncertainties smaller than Juno's real ones.</p>
+        <p>The planet, path and heights are to scale. The clouds and lighting are an artist's impression.</p>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+<script src="physics.js"></script>
+<script src="flyby.js"></script>
+<script src="scene.js"></script>
+<script src="ui.js"></script>
+<script src="juno.js"></script>
+</body>
+</html>
